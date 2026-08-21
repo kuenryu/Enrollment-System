@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 歡樂活動報名系統 🌸</title>
+    <!-- 引入 SheetJS 用於匯出 Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background-color: #fff0f5; /* 淡粉紅色背景 */
+            color: #555;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(255, 182, 193, 0.4);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+            border: 3px dashed #ffb6c1; /* 可愛虛線邊框 */
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #ff8ca1;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ff9fb4;
+        }
+
+        input[type="text"], input[type="tel"], select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ffe4e1;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="tel"]:focus, select:focus {
+            border-color: #ffb6c1;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            padding: 5px 0;
+        }
+
+        .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            font-weight: normal;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .radio-group input[type="radio"] {
+            margin-right: 5px;
+            accent-color: #ff8ca1;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-submit {
+            background-color: #ffb6c1;
+            color: white;
+            box-shadow: 0 4px 6px rgba(255, 182, 193, 0.5);
+        }
+
+        .btn-submit:hover {
+            background-color: #ff8ca1;
+            transform: scale(1.02);
+        }
+
+        .btn-export {
+            background-color: #add8e6; /* 淡藍色 */
+            color: #333;
+            box-shadow: 0 4px 6px rgba(173, 216, 230, 0.5);
+        }
+
+        .btn-export:hover {
+            background-color: #87ceeb;
+            transform: scale(1.02);
+        }
+
+        .btn-clear {
+            background-color: #f0e68c;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        .list-container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ffe4e1;
+        }
+
+        th {
+            background-color: #fff0f5;
+            color: #ff8ca1;
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #aaa;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎈 活動報名表 🎈</h1>
+        <form id="regForm">
+            <div class="form-group">
+                <label>📍 報名場次</label>
+                <select id="location" required>
+                    <option value="" disabled selected>請選擇場次</option>
+                    <option value="宜蘭">宜蘭</option>
+                    <option value="花蓮">花蓮</option>
+                    <option value="台東">台東</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>💼 職務</label>
+                <select id="role" required>
+                    <option value="" disabled selected>請選擇職務</option>
+                    <option value="主任">主任</option>
+                    <option value="教師">教師</option>
+                    <option value="承辦人">承辦人</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>👤 姓名</label>
+                <input type="text" id="name" placeholder="請輸入姓名" required>
+            </div>
+
+            <div class="form-group">
+                <label>🚌 是否需要接駁</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="shuttle" value="是" required> 是</label>
+                    <label><input type="radio" name="shuttle" value="否"> 否</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🏨 是否需要住宿</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="accommodation" value="是" required> 是</label>
+                    <label><input type="radio" name="accommodation" value="否"> 否</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🍱 飲食習慣</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="diet" value="葷食" required> 葷食</label>
+                    <label><input type="radio" name="diet" value="素食"> 素食</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>📞 聯絡電話</label>
+                <input type="tel" id="phone" placeholder="請輸入聯絡電話" required>
+            </div>
+
+            <button type="submit" class="btn-submit">✨ 提交報名 ✨</button>
+        </form>
+    </div>
+
+    <div class="list-container">
+        <h2>📋 目前報名清單 📋</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>場次</th>
+                    <th>職務</th>
+                    <th>姓名</th>
+                    <th>接駁</th>
+                    <th>住宿</th>
+                    <th>飲食</th>
+                    <th>電話</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- 資料會顯示在這裡 -->
+            </tbody>
+        </table>
+        <div id="emptyMsg" class="empty-message">目前尚無報名資料</div>
+        
+        <button class="btn-export" onclick="exportToExcel()">📊 下載 EXCEL 總表 📊</button>
+        <button class="btn-clear" onclick="clearData()">🗑️ 清除所有資料</button>
+    </div>
+
+    <script>
+        // 從 LocalStorage 讀取資料，若無則初始化為空陣列
+        let registrations = JSON.parse(localStorage.getItem('activity_registrations')) || [];
+
+        const form = document.getElementById('regForm');
+        const tableBody = document.getElementById('tableBody');
+        const emptyMsg = document.getElementById('emptyMsg');
+
+        // 初始化表格
+        renderTable();
+
+        // 處理表單提交
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // 防止網頁重新整理
+
+            // 取得表單資料
+            const newRecord = {
+                "場次": document.getElementById('location').value,
+                "職務": document.getElementById('role').value,
+                "姓名": document.getElementById('name').value,
+                "接駁": document.querySelector('input[name="shuttle"]:checked').value,
+                "住宿": document.querySelector('input[name="accommodation"]:checked').value,
+                "飲食": document.querySelector('input[name="diet"]:checked').value,
+                "聯絡電話": document.getElementById('phone').value
+            };
+
+            // 加入陣列並儲存到 LocalStorage
+            registrations.push(newRecord);
+            localStorage.setItem('activity_registrations', JSON.stringify(registrations));
+
+            // 更新表格並清空表單
+            renderTable();
+            form.reset();
+            alert(`🎉 ${newRecord['姓名']} 報名成功！`);
+        });
+
+        // 渲染表格內容
+        function renderTable() {
+            tableBody.innerHTML = '';
+            if (registrations.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+                registrations.forEach(record => {
+                    const row = `<tr>
+                        <td>${record["場次"]}</td>
+                        <td>${record["職務"]}</td>
+                        <td>${record["姓名"]}</td>
+                        <td>${record["接駁"]}</td>
+                        <td>${record["住宿"]}</td>
+                        <td>${record["飲食"]}</td>
+                        <td>${record["聯絡電話"]}</td>
+                    </tr>`;
+                    tableBody.innerHTML += row;
+                });
+            }
+        }
+
+        // 匯出成 EXCEL
+        function exportToExcel() {
+            if (registrations.length === 0) {
+                alert("目前沒有資料可以匯出喔！");
+                return;
+            }
+            
+            // 使用 SheetJS 將 JSON 轉換為 WorkSheet
+            const worksheet = XLSX.utils.json_to_sheet(registrations);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "報名名單");
+
+            // 產生檔案並下載
+            XLSX.writeFile(workbook, "活動報名總表.xlsx");
+        }
+
+        // 清除資料
+        function clearData() {
+            if(confirm("⚠️ 確定要清除所有報名資料嗎？此動作無法復原！")) {
+                registrations = [];
+                localStorage.removeItem('activity_registrations');
+                renderTable();
+            }
+        }
+    </script>
+</body>
+</html>
